@@ -12,3 +12,4 @@
 
 - In-app alerts are written only by the scheduled server worker (`/api/public/jobs/alerts`, cron-auth protected, service role); browsers may only read safe notification columns and mark read/dismiss. Why: users must never forge or see others' notifications.
 - The alerts worker re-reads latest consent and publication state and recomputes its plan immediately before inserting; data access goes through the AlertWorkerStore seam so safety rules are unit-tested in memory. Why: withdrawn consent or withdrawn opportunities must never produce new notifications.
+- Keep Admin opportunity filtering in a pure helper so overdue listings are consistently classified and filter behavior can be unit-tested without database access.

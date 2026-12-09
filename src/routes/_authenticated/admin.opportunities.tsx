@@ -1,9 +1,15 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fieldClass, labelClass } from "@/components/AuthShell";
+import {
+  filterAdminOpportunities,
+  getLocalToday,
+  isAdminOpportunityExpired,
+  type AdminOpportunityFilters,
+} from "@/lib/admin-opportunity-filters";
 import {
   CATEGORIES,
   STATUSES,
@@ -72,6 +78,12 @@ const statusStyles: Record<OpportunityStatus, string> = {
   rejected: "bg-destructive/10 text-destructive",
 };
 
+const emptyFilters: AdminOpportunityFilters = {
+  search: "",
+  category: "all",
+  status: "all",
+};
+
 function toForm(o: Opportunity): FormState {
   return {
     title: o.title,
@@ -94,6 +106,7 @@ function AdminOpportunitiesPage() {
   const [editing, setEditing] = useState<Opportunity | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [showForm, setShowForm] = useState(false);
+  const [filters, setFilters] = useState<AdminOpportunityFilters>(emptyFilters);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -187,6 +200,8 @@ function AdminOpportunitiesPage() {
   }
 
   const items = listQuery.data ?? [];
+  const today = getLocalToday();
+  const filteredItems = filterAdminOpportunities(items, filters, today);
   const required = form.title.trim() && form.organization.trim() && form.description.trim();
 
   return (
@@ -343,6 +358,62 @@ function AdminOpportunitiesPage() {
       )}
 
       <div className="mt-10">
+        <div className="grid gap-3 border-y border-border py-4 sm:grid-cols-3">
+          <div className="relative sm:col-span-1">
+            <label className={labelClass} htmlFor="opportunity-search">Search</label>
+            <Search className="pointer-events-none absolute left-3 top-[2.35rem] h-4 w-4 text-muted-foreground" />
+            <input
+              id="opportunity-search"
+              className={cn(fieldClass, "pl-9")}
+              placeholder="Title, organisation, country…"
+              value={filters.search}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="opportunity-category-filter">Category</label>
+            <select
+              id="opportunity-category-filter"
+              className={fieldClass}
+              value={filters.category}
+              onChange={(e) =>
+                setFilters({
+                  ...filters,
+                  category: e.target.value as AdminOpportunityFilters["category"],
+                })
+              }
+            >
+              <option value="all">All categories</option>
+              {CATEGORIES.map((category) => (
+                <option key={category.value} value={category.value}>{category.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="opportunity-status-filter">Status</label>
+            <select
+              id="opportunity-status-filter"
+              className={fieldClass}
+              value={filters.status}
+              onChange={(e) =>
+                setFilters({
+                  ...filters,
+                  status: e.target.value as AdminOpportunityFilters["status"],
+                })
+              }
+            >
+              <option value="all">All statuses</option>
+              {STATUSES.map((status) => (
+                <option key={status.value} value={status.value}>{status.label}</option>
+              ))}
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+        <p className="py-3 text-xs text-muted-foreground" aria-live="polite">
+          Showing {filteredItems.length} of {items.length} opportunities
+        </p>
+
         {listQuery.isLoading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading listings…
@@ -351,13 +422,22 @@ function AdminOpportunitiesPage() {
           <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
             No opportunities yet. Create the first listing above.
           </p>
+        ) : filteredItems.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
+            No opportunities match these filters.
+          </p>
         ) : (
           <div className="grid gap-4">
-            {items.map((o) => (
+            {filteredItems.map((o) => (
               <article key={o.id} className="rounded-xl border border-border bg-card p-5">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                  <span className={cn("rounded-md px-2 py-0.5", statusStyles[o.status])}>
-                    {o.status}
+                  <span
+                    className={cn(
+                      "rounded-md px-2 py-0.5",
+                      statusStyles[isAdminOpportunityExpired(o, today) ? "expired" : o.status],
+                    )}
+                  >
+                    {isAdminOpportunityExpired(o, today) ? "expired" : o.status}
                   </span>
                   <span className="rounded-md bg-muted px-2 py-0.5 text-muted-foreground">
                     {categoryLabel(o.category)}
