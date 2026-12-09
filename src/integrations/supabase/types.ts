@@ -26,6 +26,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           categories?: Database["public"]["Enums"]["opportunity_category"][]
           deadline_lead_days?: number[]
@@ -68,6 +69,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -118,6 +120,7 @@ export type Database = {
           source_name: string
           started_at: string
         }
+        ComputedFields: never
         Insert: {
           added?: number
           duplicates?: number
@@ -180,6 +183,7 @@ export type Database = {
           stopped_reason: string | null
           trigger: string
         }
+        ComputedFields: never
         Insert: {
           acknowledged?: boolean
           actor_id?: string | null
@@ -222,6 +226,7 @@ export type Database = {
           scheduled_enabled: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cron_token?: string
           id?: boolean
@@ -267,6 +272,7 @@ export type Database = {
           updated_at: string
           verified_status: Database["public"]["Enums"]["verified_status"]
         }
+        ComputedFields: never
         Insert: {
           africa_score?: number | null
           benefits?: string | null
@@ -344,6 +350,7 @@ export type Database = {
           opportunity_title: string | null
           source_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -397,6 +404,7 @@ export type Database = {
           source_url: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -445,6 +453,7 @@ export type Database = {
           state: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           career_field?: string | null
           city?: string | null
@@ -484,6 +493,7 @@ export type Database = {
           opportunity_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -519,6 +529,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -550,6 +561,7 @@ export type Database = {
           updated_at: string
           verification_status: string
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           country_code: string
@@ -597,6 +609,7 @@ export type Database = {
           script_code: string | null
           university_id: string
         }
+        ComputedFields: never
         Insert: {
           alias: string
           created_at?: string
@@ -633,6 +646,7 @@ export type Database = {
           university_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           classification_key: string
           created_at?: string
@@ -681,6 +695,7 @@ export type Database = {
           university_id: string
           visibility: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string | null
           checked_by?: string | null
@@ -729,6 +744,7 @@ export type Database = {
           source_url_at_review: string
           university_id: string
         }
+        ComputedFields: never
         Insert: {
           claim_type_at_review: string
           decision: string
@@ -779,6 +795,7 @@ export type Database = {
           interest: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -812,6 +829,7 @@ export type Database = {
           read_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dismissed_at?: string | null
@@ -856,6 +874,7 @@ export type Database = {
           opportunity_type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -885,6 +904,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -906,6 +926,7 @@ export type Database = {
           skill_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
