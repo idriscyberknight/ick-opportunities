@@ -26,8 +26,25 @@ export type FallbackItem = {
 const KEYWORDS =
   /scholarship|fellowship|grant|internship|intern\b|vacanc|job|position|career opening|programme|program\b|award|bursary|funding|call for (applications|proposals)|apply|opportunit|recruit|hiring|officer|manager|analyst|engineer|assistant|consultant|specialist|coordinator|phd|master/i;
 const NAV =
-  /^(home|about|about us|contact|contact us|login|log in|sign in|sign up|register|privacy|terms|faq|faqs|blog|news|search|menu|more|read more|learn more|apply now|apply|click here|view all|see all|explore more|discover more|get started|start here|find out more|find more|know more|details|full details|read story|read full story|next|previous|back|career outcomes|student life|campus life|global community|educational excellence|short courses|our campus|leading faculty|fully funded|admissions? timelines?|careers|jobs|opportunities|scholarships|grants|internships|fellowships)$/i;
-const BAD_HREF = /^(mailto:|tel:|javascript:)|\.(pdf|jpg|jpeg|png|gif|zip|docx?)(\?|$)|\/(login|signin|signup|register|privacy|terms|contact|about(?:-[^/]+)?|tag|category|author|search|feed|publications?|news|blog|events?|press|media|page\/\d+|alumni|faculty|staff|life-at[^/]*|campus-life|campus|timelines?|career-outcomes|community|leadership|giving|donate|how-to-apply|fees-funding|virtual-tour|host-organisations?|directory|course-catalogue?|catalogue?|course-finder|find-a-course|guidance|who-can-apply)(\/|\?|$)|alumni\.|facebook\.com|twitter\.com|x\.com\/|linkedin\.com\/(share|company)|instagram\.com|youtube\.com|wa\.me|whatsapp/i;
+  /^(home|about|about us|contact|contact us|login|log in|sign in|sign up|register|privacy|terms|faq|faqs|frequently asked questions|blog|news|search|menu|more|read more|learn more|apply now|apply|click here|view all|see all|explore more|discover more|get started|start here|find out more|find more|know more|details|full details|read story|read full story|next|previous|back|career outcomes|student life|campus life|global community|educational excellence|short courses|our campus|leading faculty|fully funded|admissions? timelines?|careers|jobs|opportunities|scholarships|grants|internships|fellowships|where to apply|find your network|explore the series|best student city.*|good to know|tips to learn.*)$/i;
+const BAD_HREF = /^(mailto:|tel:|javascript:)|\.(pdf|jpg|jpeg|png|gif|zip|docx?)(\?|$)|\/(login|signin|signup|register|privacy|terms|contact|about(?:-[^/]+)?|tag|category|author|search|feed|publications?|news|blog|events?|press|media|page\/\d+|alumni|faculty|staff|life-at[^/]*|campus-life|campus|timelines?|career-outcomes|community|leadership|giving|donate|how-to-apply|fees-funding|virtual-tour|host-organisations?|directory|course-catalogue?|catalogue?|course-finder|find-a-course|guidance|who-can-apply|faq|faqs|frequently-asked-questions|student-stor(?:y|ies)|articles?|our-research|documents?|videos?|pressreleases?|photo-gallery|newsletter)(\/|\?|$)|alumni\.|facebook\.com|twitter\.com|x\.com\/|linkedin\.com\/(share|company)|instagram\.com|youtube\.com|wa\.me|whatsapp/i;
+
+function isBadHref(href: string, sourceUrl: string): boolean {
+  if (BAD_HREF.test(href)) return true;
+
+  try {
+    const url = new URL(href, sourceUrl);
+    const hostname = url.hostname.toLowerCase();
+    if (hostname !== "daad.de" && !hostname.endsWith(".daad.de")) return false;
+
+    const path = url.pathname.replace(/\/+$/, "").toLowerCase();
+    return /^\/(?:en\/)?study-and-research-in-germany\/(?:scholarships|scholarship-database|funding-search)$/.test(path)
+      || /^\/(?:en\/)?study-and-research-in-germany\/scholarships\/(?:scholarship-database|search|find-scholarships)$/.test(path)
+      || /^\/(?:en\/)?(?:scholarship-database|scholarships-search)$/.test(path);
+  } catch {
+    return true;
+  }
+}
 
 function absolute(href: string, base: string): string | null {
   try {
@@ -69,7 +86,7 @@ export function extractFallback(html: string, sourceUrl: string, max = 15): Fall
     contextText = ""
   ) => {
     title = decode(title).slice(0, 300);
-    if (!link || link === srcNorm || out.length >= max) return;
+    if (!link || link === srcNorm || out.length >= max || isBadHref(link, sourceUrl)) return;
     const genericAnchorForOpportunityPath = NAV.test(title) && KEYWORDS.test(link);
     if (title.length < 12 || title.length > 200 || title.split(" ").length < 2 || (NAV.test(title) && !genericAnchorForOpportunityPath)) return;
     const k = link.toLowerCase().replace(/\/$/, "");
@@ -124,7 +141,7 @@ export function extractFallback(html: string, sourceUrl: string, max = 15): Fall
   // 2. Links inside headings (h1–h4)
   for (const m of body.matchAll(/<(h[1-4])\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
     const a = m[2]!.match(/<a\s[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
-    if (a && !BAD_HREF.test(a[1]!)) {
+    if (a && !isBadHref(a[1]!, sourceUrl)) {
       const ctx = decode(body.slice(m.index!, m.index! + 1500));
       push(a[2]!, absolute(a[1]!, sourceUrl), findDeadline(ctx), ctx);
     }
@@ -134,7 +151,7 @@ export function extractFallback(html: string, sourceUrl: string, max = 15): Fall
   for (const m of body.matchAll(/<a\s[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     if (out.length >= max) break;
     const href = m[1]!;
-    if (BAD_HREF.test(href)) continue;
+    if (isBadHref(href, sourceUrl)) continue;
     const text = decode(m[2]!);
     if (!KEYWORDS.test(text) && !KEYWORDS.test(href)) continue;
     const ctx = decode(body.slice(m.index!, m.index! + 1000));

@@ -38,6 +38,30 @@ const SITEMAP_EXCLUDED_SLUGS = new Set([
   "other-scholarships", "information-for-candidates", "applications",
 ]);
 
+const NON_OPPORTUNITY_TITLE =
+  /\b(rapport|reports?|electoral observation|statement by|speeches?|communiqu[eé]|press release|media advisory|summit|declaration|briefing|resolution|agenda 2063|photo gallery|meeting of ministers|media statement)\b/i;
+const OPPORTUNITY_KEYWORD =
+  /\b(scholarships?|fellowships?|grants?|internships?|interns?|vacanc(?:y|ies)|jobs?|careers?|positions?|bursaries|funding|recruitment|trainees?|volunteers?|cadets?|ph\.?d|masters?|bachelors?|undergraduate|postgraduate|officers?|managers?|analysts?|engineers?|specialists?|consultants?|coordinators?|assistants?|call for (?:applications|proposals)|apply now|apply for|hiring)\b/i;
+
+function isOpportunityFeedTitle(title: string): boolean {
+  return !NON_OPPORTUNITY_TITLE.test(title) && OPPORTUNITY_KEYWORD.test(title);
+}
+
+function isExcludedDaadDirectoryUrl(link: string): boolean {
+  try {
+    const url = new URL(link);
+    const hostname = url.hostname.toLowerCase();
+    if (hostname !== "daad.de" && !hostname.endsWith(".daad.de")) return false;
+
+    const path = url.pathname.replace(/\/+$/, "").toLowerCase();
+    return /^\/(?:en\/)?study-and-research-in-germany\/(?:scholarships|scholarship-database|funding-search)$/.test(path)
+      || /^\/(?:en\/)?study-and-research-in-germany\/scholarships\/(?:scholarship-database|search|find-scholarships)$/.test(path)
+      || /^\/(?:en\/)?(?:scholarship-database|scholarships-search)$/.test(path);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Tabbatar da cewa shafin da aka sauko XML Feed ne ko Sitemap.
  */
@@ -83,7 +107,7 @@ export function parseRssFeed(xml: string, max = 25): ExtractedFeedItem[] {
     const eligibility = extractEligibility(description);
     const benefits = extractBenefits(description);
 
-    if (title.length >= 8 && link) {
+    if (title.length >= 8 && link && isOpportunityFeedTitle(title)) {
       out.push({ title, link, description, deadline, pubDate, categoryHint, eligibility, benefits });
     }
   }
@@ -122,7 +146,7 @@ export function parseAtomFeed(xml: string, max = 25): ExtractedFeedItem[] {
     const eligibility = extractEligibility(description);
     const benefits = extractBenefits(description);
 
-    if (title.length >= 8 && link) {
+    if (title.length >= 8 && link && isOpportunityFeedTitle(title)) {
       out.push({ title, link, description, deadline, pubDate, categoryHint, eligibility, benefits });
     }
   }
@@ -147,6 +171,7 @@ export function parseSitemap(xml: string, max = 25): ExtractedFeedItem[] {
 
     let link = (locM ? locM[1]! : "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, "$1").trim();
     if (!link.startsWith("http://") && !link.startsWith("https://")) continue;
+    if (isExcludedDaadDirectoryUrl(link)) continue;
 
     if (!OPP_REGEX.test(link)) continue;
 
