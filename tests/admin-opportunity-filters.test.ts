@@ -71,7 +71,7 @@ describe("Admin opportunity filters", () => {
       [overdue, current],
       filters({ status: "active" }),
       TODAY,
-    ).map((item) => item.id)).toEqual(["opportunity-1"]);
+    ).map((item) => item.id)).toEqual(["current"]);
   });
 
   it("combines search across country and benefits with the selected category", () => {
