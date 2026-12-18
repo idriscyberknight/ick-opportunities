@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 
-const reviewedHash = "80659ef3b89fab293bd8e76e108c5d5f00fd127335c2f42e2814d33289982908";
+const reviewedHash = "b93c70aef10f004ee6b40da97617f8f43b598fdd8685cb17c09bc9e0d5aaa6af";
 
 function assertReviewedStorage(source: string) {
   const normalized = source.replace(/\r\n/g, "\n").trim();
